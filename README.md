@@ -426,6 +426,8 @@ If you find MonkeyBar useful, consider supporting its development:
 
 **Star the repository** ⭐ to help others discover MonkeyBar!
 
+Or take something home from the [AROICE shop](https://aroice.in/shop).
+
 </div>
 
 ---
