@@ -1,20 +1,12 @@
 {
-  "name": "MonkeyBar",
-  "version": "9",
-  "description": "See your weekly Monkeytype typing activity in top bar with streak expiry notifications",
   "uuid": "monkeybar@aroice.in",
-  "author": "Aryan Techie (AROICE) <aryan@aroice.in>",
-  "license": "MIT",
-  "shell-version": [
-    "46",
-    "47",
-    "48",
-    "49",
-    "50"
-  ],
+  "name": "MonkeyBar",
+  "description": "Your Monkeytype streak and typing activity in the top bar.\n\n* Your last days, or this week, as squares, dots or bars\n* Up to a year of activity, your streak and your personal bests in the popup\n* A reminder before your streak ends\n* 13 color themes, and a daily goal if you want one\n\nA username is enough to start. MonkeyBar only talks to Monkeytype and is not affiliated with it.",
+  "version-name": "10",
+  "shell-version": ["46", "47", "48", "49", "50", "51"],
   "url": "https://github.com/AROICE-HQ/monkeybar",
   "settings-schema": "org.gnome.shell.extensions.monkeybar",
-  "donation": {
+  "donations": {
     "github": "aryan-techie"
   }
 }

@@ -13,6 +13,13 @@
     <value value="9" nick="pink"/>
     <value value="10" nick="solarizedDark"/>
     <value value="11" nick="solarizedLight"/>
+    <value value="12" nick="accent"/>
+  </enum>
+
+  <enum id="org.gnome.shell.extensions.monkeybar.panel-style">
+    <value value="0" nick="squares"/>
+    <value value="1" nick="dots"/>
+    <value value="2" nick="bars"/>
   </enum>
 
   <enum id="org.gnome.shell.extensions.monkeybar.color-mode">
@@ -45,10 +52,11 @@
     <key name="monkeytype-apekey" type="s">
       <default>''</default>
       <summary>Monkeytype ApeKey</summary>
-      <description>Your Monkeytype ApeKey for API authentication.</description>
+      <description>Your Monkeytype ApeKey. Only needed for a profile without public activity.</description>
     </key>
     <key name="refresh-interval" type="i">
-      <default>21600</default>
+      <default>1800</default>
+      <range min="900" max="86400"/>
       <summary>Refresh Interval</summary>
       <description>Time in seconds between refreshing Monkeytype typing activity data.</description>
     </key>
@@ -65,7 +73,7 @@
     <key name="show-current-week-only" type="b">
       <default>false</default>
       <summary>Show Current Week's Tests Only</summary>
-      <description>Whether to show only tests from the current week instead of the last 7 days.</description>
+      <description>Whether to show the seven days of this week instead of the last days.</description>
     </key>
     <key name="week-start-day" enum="org.gnome.shell.extensions.monkeybar.week-start-day">
       <default>'monday'</default>
@@ -89,9 +97,9 @@
     </key>
     <key name="days-to-show" type="i">
       <default>7</default>
-      <range min="1" max="7"/>
+      <range min="1" max="14"/>
       <summary>Days to Show</summary>
-      <description>Number of days to display in the top bar (1-7).</description>
+      <description>Number of days to display in the top bar (1-14).</description>
     </key>
     <key name="right-click-action" type="s">
       <default>'homepage'</default>
@@ -123,6 +131,38 @@
       <range min="1" max="24"/>
       <summary>Hours Before Expiry to Notify</summary>
       <description>Number of hours before streak expiry to show notification (1-24).</description>
+    </key>
+    <key name="panel-style" enum="org.gnome.shell.extensions.monkeybar.panel-style">
+      <default>'squares'</default>
+      <summary>Style of the Days</summary>
+      <description>How a day looks in the top bar.</description>
+    </key>
+    <key name="show-streak" type="b">
+      <default>true</default>
+      <summary>Show the Streak</summary>
+      <description>Whether to show the length of the streak next to the days.</description>
+    </key>
+    <key name="daily-goal" type="i">
+      <default>0</default>
+      <range min="0" max="500"/>
+      <summary>Daily Goal</summary>
+      <description>Tests per day that give a day its full color. 0 means no goal.</description>
+    </key>
+    <key name="popup-weeks" type="i">
+      <default>26</default>
+      <range min="13" max="53"/>
+      <summary>Weeks in the Popup</summary>
+      <description>How many weeks of activity the popup shows.</description>
+    </key>
+    <key name="last-typing" type="s">
+      <default>''</default>
+      <summary>Last Answer</summary>
+      <description>What Monkeytype answered last time, as JSON, to show something before the first request.</description>
+    </key>
+    <key name="last-reminder-day" type="i">
+      <default>0</default>
+      <summary>Day of the Last Reminder</summary>
+      <description>Days since 1 January 1970, so that there is at most one reminder a day.</description>
     </key>
   </schema>
 </schemalist>
