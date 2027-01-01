@@ -4,9 +4,9 @@
 
 # MonkeyBar
 
-**Your [Monkeytype](https://monkeytype.com) streak and typing activity in the GNOME top bar.**
+**You won't forget to type today.** MonkeyBar keeps your [Monkeytype](https://monkeytype.com) streak in the GNOME top bar, and tells you before it ends.
 
-[Install](https://extensions.gnome.org/extension/8831/monkeybar/) · [Website](https://monkeybar.aroice.in) · [Changelog](CHANGELOG.md) · [Report a problem](https://github.com/AROICE-HQ/monkeybar/issues)
+[Install](https://extensions.gnome.org/extension/8831/monkeybar/) · [Try it in your browser](https://monkeybar.aroice.in) · [Changelog](CHANGELOG.md) · [Report a problem](https://github.com/AROICE-HQ/monkeybar/issues)
 
 <img src="images/desktop.jpg" alt="The MonkeyBar popup on a GNOME desktop: a 47 day streak, six months of activity and the best speeds" width="800">
 
@@ -132,6 +132,6 @@ Made by [Aryan Techie](https://github.com/Aryan-Techie) at [AROICE](https://aroi
 - [Christian Fehmer](https://github.com/fehmer) added the activity from public profiles.
 - [Monkeytype](https://monkeytype.com) is by Jack and its contributors. MonkeyBar is not affiliated with Monkeytype or GNOME.
 
-If you like MonkeyBar, star it, [sponsor it](https://github.com/sponsors/aryan-techie), or take something home from the [AROICE shop](https://aroice.in/shop).
+If MonkeyBar saved your streak, a star helps others find it. You can also [sponsor it](https://github.com/sponsors/aryan-techie), or take something home from the [AROICE shop](https://aroice.in/shop).
 
 [MIT License](LICENSE)
