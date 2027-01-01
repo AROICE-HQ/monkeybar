@@ -368,6 +368,39 @@ export default class MonkeytypeStreakPreferences extends ExtensionPreferences {
         themeGroup.add(themeRow);
         displayPage.add(themeGroup);
 
+        // ==================== Notifications Group ====================
+        const notificationsGroup = new Adw.PreferencesGroup();
+        notificationsGroup.set_title(_('Streak Expiry Notifications'));
+        notificationsGroup.set_description(_('Get notified before your streak expires'));
+
+        const enableNotificationsRow = new Adw.SwitchRow({
+            title: _('Enable Notifications'),
+            subtitle: _('Show a system notification when your streak is about to expire')
+        });
+        enableNotificationsRow.set_active(settings.get_boolean('enable-streak-notifications'));
+        enableNotificationsRow.connect('notify::active', () => {
+            settings.set_boolean('enable-streak-notifications', enableNotificationsRow.active);
+        });
+        notificationsGroup.add(enableNotificationsRow);
+
+        const hoursBeforeRow = new Adw.SpinRow({
+            title: _('Hours Before Expiry'),
+            subtitle: _('How many hours before streak expiry to notify (requires ApeKey)'),
+            adjustment: new Gtk.Adjustment({
+                lower: 1,
+                upper: 24,
+                step_increment: 1,
+                page_increment: 1,
+                value: settings.get_int('notification-hours-before')
+            })
+        });
+        hoursBeforeRow.connect('notify::value', () => {
+            settings.set_int('notification-hours-before', hoursBeforeRow.value);
+        });
+        notificationsGroup.add(hoursBeforeRow);
+
+        displayPage.add(notificationsGroup);
+
         // Add pages to window
         window.add(settingsPage);
         window.add(displayPage);

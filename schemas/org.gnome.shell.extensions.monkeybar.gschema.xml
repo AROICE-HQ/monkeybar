@@ -113,5 +113,16 @@
       <summary>Shortcut to Open User Profile</summary>
       <description>Keyboard shortcut to open user profile on Monkeytype.</description>
     </key>
+    <key name="enable-streak-notifications" type="b">
+      <default>false</default>
+      <summary>Enable Streak Expiry Notifications</summary>
+      <description>Show a system notification when your streak is about to expire.</description>
+    </key>
+    <key name="notification-hours-before" type="i">
+      <default>3</default>
+      <range min="1" max="24"/>
+      <summary>Hours Before Expiry to Notify</summary>
+      <description>Number of hours before streak expiry to show notification (1-24).</description>
+    </key>
   </schema>
 </schemalist>

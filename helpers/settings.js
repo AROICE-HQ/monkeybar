@@ -124,6 +124,22 @@ export class ExtensionSettings {
         this._settings.set_strv('shortcut-open-profile', value);
     }
 
+    get enableStreakNotifications() {
+        return this._settings.get_boolean('enable-streak-notifications');
+    }
+
+    set enableStreakNotifications(value) {
+        this._settings.set_boolean('enable-streak-notifications', value);
+    }
+
+    get notificationHoursBefore() {
+        return this._settings.get_int('notification-hours-before');
+    }
+
+    set notificationHoursBefore(value) {
+        this._settings.set_int('notification-hours-before', value);
+    }
+
     connectChanged(callback) {
         return this._settings.connect('changed', callback);
     }

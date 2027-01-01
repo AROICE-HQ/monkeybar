@@ -1,7 +1,7 @@
 {
   "name": "MonkeyBar",
-  "version": "7",
-  "description": "See your weekly Monkeytype typing activity in top bar",
+  "version": "9",
+  "description": "See your weekly Monkeytype typing activity in top bar with streak expiry notifications",
   "uuid": "monkeybar@aroice.in",
   "author": "Aryan Techie (AROICE) <aryan@aroice.in>",
   "license": "MIT",

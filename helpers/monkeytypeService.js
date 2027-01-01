@@ -242,3 +242,124 @@ function parseTestActivity(testActivity, targetDates) {
     // Map target dates to test counts
     return targetDates.map(date => activityMap.get(date) || 0);
 }
+
+/**
+ * Fetch user's streak information including lastResultTimestamp and hourOffset
+ * @param {Soup.Session} session - Soup session for HTTP requests
+ * @param {string} username - Monkeytype username
+ * @param {string} apeKey - Monkeytype ApeKey for authentication
+ * @returns {Promise<Object|null>} Object with streak data or null on error
+ */
+export async function fetchStreakInfo(session, username, apeKey) {
+    if (!username || username === 'YOUR_MONKEYTYPE_USERNAME') {
+        console.error('Monkeytype Streak Extension: Monkeytype username is not configured.');
+        return null;
+    }
+
+    if (!apeKey || apeKey === 'YOUR_MONKEYTYPE_APE_KEY' || apeKey.trim() === '') {
+        console.error('Monkeytype Streak Extension: ApeKey is required to fetch streak info.');
+        return null;
+    }
+
+    try {
+        const message = Soup.Message.new('GET', `https://api.monkeytype.com/users/${username}/profile`);
+        
+        if (!message) {
+            throw new Error('Failed to create Soup.Message');
+        }
+
+        message.request_headers.append('Authorization', `ApeKey ${apeKey}`);
+        message.request_headers.append('User-Agent', 'GNOME Shell Extension Monkeytype Streak');
+
+        let responseBytes;
+        try {
+            responseBytes = await session.send_and_read_async(message, GLib.PRIORITY_DEFAULT, null);
+        } catch (e) {
+            console.error(`Monkeytype Streak Extension: Network error - ${e.message}`);
+            throw e;
+        }
+
+        const responseStr = new TextDecoder().decode(responseBytes.get_data());
+        const result = JSON.parse(responseStr);
+
+        if (!result.data || !result.data.streak) {
+            console.error('Monkeytype Streak Extension: No streak data in response');
+            return null;
+        }
+
+        const streakData = result.data.streak;
+        
+        return {
+            length: streakData.length || 0,
+            maxLength: streakData.maxLength || 0,
+            lastResultTimestamp: streakData.lastResultTimestamp || 0,
+            hourOffset: streakData.hourOffset !== undefined ? streakData.hourOffset : 0
+        };
+
+    } catch (e) {
+        console.error(`Monkeytype Streak Extension: Error fetching streak info - ${e.message}`);
+        return null;
+    }
+}
+
+/**
+ * Calculate when the streak will expire based on UTC and hourOffset
+ * @param {number} lastResultTimestamp - Timestamp of last test result (milliseconds)
+ * @param {number} hourOffset - User's streak hour offset (-11 to 12)
+ * @returns {Object} Object with expiryTime (Date) and hoursUntilExpiry
+ */
+export function calculateStreakExpiry(lastResultTimestamp, hourOffset = 0) {
+    if (!lastResultTimestamp || lastResultTimestamp === 0) {
+        return {
+            expiryTime: null,
+            hoursUntilExpiry: null,
+            isExpired: true
+        };
+    }
+
+    const lastResultDate = new Date(lastResultTimestamp);
+    
+    // Get the UTC date of the last result
+    const lastResultUTCDate = new Date(Date.UTC(
+        lastResultDate.getUTCFullYear(),
+        lastResultDate.getUTCMonth(),
+        lastResultDate.getUTCDate()
+    ));
+    
+    // Add one day to get the next day in UTC
+    const nextDayUTC = new Date(lastResultUTCDate.getTime() + 24 * 60 * 60 * 1000);
+    
+    // Apply the hour offset (convert to milliseconds)
+    // The streak resets at midnight + hourOffset in the user's timezone
+    const expiryTime = new Date(nextDayUTC.getTime() + hourOffset * 60 * 60 * 1000);
+    
+    // Calculate hours until expiry
+    const now = new Date();
+    const millisecondsUntilExpiry = expiryTime.getTime() - now.getTime();
+    const hoursUntilExpiry = millisecondsUntilExpiry / (60 * 60 * 1000);
+    
+    return {
+        expiryTime: expiryTime,
+        hoursUntilExpiry: hoursUntilExpiry,
+        isExpired: hoursUntilExpiry <= 0
+    };
+}
+
+/**
+ * Check if streak notification should be sent
+ * @param {number} lastResultTimestamp - Timestamp of last test result
+ * @param {number} hourOffset - User's streak hour offset
+ * @param {number} notificationHoursBefore - Hours before expiry to notify
+ * @returns {boolean} True if notification should be sent
+ */
+export function shouldNotifyStreakExpiry(lastResultTimestamp, hourOffset, notificationHoursBefore) {
+    const expiryInfo = calculateStreakExpiry(lastResultTimestamp, hourOffset);
+    
+    if (expiryInfo.isExpired || expiryInfo.hoursUntilExpiry === null) {
+        return false;
+    }
+    
+    // Notify if we're within the notification window
+    return expiryInfo.hoursUntilExpiry <= notificationHoursBefore && expiryInfo.hoursUntilExpiry > 0;
+}
+

@@ -11,8 +11,9 @@ import { Extension, gettext as _ } from 'resource:///org/gnome/shell/extensions/
 import * as PanelMenu from 'resource:///org/gnome/shell/ui/panelMenu.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
+import * as MessageTray from 'resource:///org/gnome/shell/ui/messageTray.js';
 
-import { fetchTypingActivity, getDates } from './helpers/monkeytypeService.js';
+import { fetchTypingActivity, getDates, fetchStreakInfo, shouldNotifyStreakExpiry } from './helpers/monkeytypeService.js';
 import { ExtensionSettings } from './helpers/settings.js';
 
 // Visual constants for the test boxes in the top bar
@@ -189,16 +190,25 @@ const Indicator = GObject.registerClass(
             this._testSection = null;
             this._separator = null;
             this._soupSession = new Soup.Session();
+            this._streakCheckTimeoutId = null;
+            this._midnightResetTimeoutId = null;
+            this._hasNotifiedToday = false;
 
             this._buildUI();
             this._setupMenuItems();
             this._updateTypingDisplay();
+
+            // Set up streak expiry notifications
+            this._scheduleStreakCheck();
+            this._resetDailyNotificationFlag();
 
             this._prefsChangedId = this._preferences.connectChanged(() => {
                 this._clearTestInfoItems();
                 this._updateTypingDisplay().finally(() => {
                     this._refreshMenu();
                 });
+                // Reschedule streak check if notification settings changed
+                this._scheduleStreakCheck();
             });
 
             // Listen for days-to-show changes to rebuild UI
@@ -542,6 +552,125 @@ const Indicator = GObject.registerClass(
             return Promise.resolve();
         }
 
+        async _checkStreakExpiry() {
+            try {
+                const {
+                    monkeytypeUsername: username,
+                    monkeytypeApeKey: apeKey,
+                    enableStreakNotifications,
+                    notificationHoursBefore
+                } = this._preferences;
+
+                // Skip if notifications are disabled or no username/apeKey
+                if (!enableStreakNotifications || !username || !apeKey || apeKey === 'YOUR_MONKEYTYPE_APE_KEY') {
+                    return;
+                }
+
+                // Fetch streak information
+                const streakInfo = await fetchStreakInfo(this._soupSession, username, apeKey);
+                
+                if (!streakInfo) {
+                    console.log('Monkeytype Streak Extension: Could not fetch streak info for notification check.');
+                    return;
+                }
+
+                // Check if we should notify
+                const shouldNotify = shouldNotifyStreakExpiry(
+                    streakInfo.lastResultTimestamp,
+                    streakInfo.hourOffset,
+                    notificationHoursBefore
+                );
+
+                if (shouldNotify && !this._hasNotifiedToday) {
+                    this._sendStreakExpiryNotification(streakInfo);
+                    this._hasNotifiedToday = true;
+                }
+
+            } catch (e) {
+                console.error(`Monkeytype Streak Extension: Error checking streak expiry - ${e.message}`);
+            }
+        }
+
+        _sendStreakExpiryNotification(streakInfo) {
+            try {
+                const source = new MessageTray.Source('Monkeytype Streak', 'dialog-warning-symbolic');
+                Main.messageTray.add(source);
+
+                const notification = new MessageTray.Notification(
+                    source,
+                    'Monkeytype Streak Expiring Soon! 🔥',
+                    `Your ${streakInfo.length}-day streak will expire soon. Take a test to keep it alive!`
+                );
+
+                notification.setTransient(false);
+                notification.setResident(true);
+                
+                // Add action to open Monkeytype
+                notification.addAction('Take a Test', () => {
+                    this._openMonkeytype();
+                });
+
+                source.showNotification(notification);
+                
+                console.log('Monkeytype Streak Extension: Sent streak expiry notification.');
+            } catch (e) {
+                console.error(`Monkeytype Streak Extension: Error sending notification - ${e.message}`);
+            }
+        }
+
+        _scheduleStreakCheck() {
+            // Clear existing check if any
+            if (this._streakCheckTimeoutId) {
+                GLib.Source.remove(this._streakCheckTimeoutId);
+                this._streakCheckTimeoutId = null;
+            }
+
+            const { enableStreakNotifications } = this._preferences;
+
+            // Only schedule if notifications are enabled
+            if (!enableStreakNotifications) {
+                return;
+            }
+
+            // Check every hour
+            const CHECK_INTERVAL_SECONDS = 60 * 60; // 1 hour
+
+            this._streakCheckTimeoutId = GLib.timeout_add_seconds(
+                GLib.PRIORITY_DEFAULT,
+                CHECK_INTERVAL_SECONDS,
+                () => {
+                    this._checkStreakExpiry();
+                    return GLib.SOURCE_CONTINUE;
+                }
+            );
+
+            // Also do an immediate check
+            this._checkStreakExpiry();
+        }
+
+        _resetDailyNotificationFlag() {
+            // Reset the notification flag at midnight so we can notify again tomorrow
+            if (this._midnightResetTimeoutId) {
+                GLib.Source.remove(this._midnightResetTimeoutId);
+                this._midnightResetTimeoutId = null;
+            }
+
+            const now = new Date();
+            const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+            const millisecondsUntilMidnight = tomorrow.getTime() - now.getTime();
+            const secondsUntilMidnight = Math.floor(millisecondsUntilMidnight / 1000);
+
+            this._midnightResetTimeoutId = GLib.timeout_add_seconds(
+                GLib.PRIORITY_DEFAULT,
+                secondsUntilMidnight,
+                () => {
+                    this._hasNotifiedToday = false;
+                    this._resetDailyNotificationFlag(); // Schedule the next reset
+                    return GLib.SOURCE_REMOVE;
+                }
+            );
+        }
+
         _isToday(date) {
             const today = new Date();
             return date.getDate() === today.getDate() &&
@@ -740,6 +869,16 @@ const Indicator = GObject.registerClass(
             if (this._refreshTimeoutId) {
                 GLib.Source.remove(this._refreshTimeoutId);
                 this._refreshTimeoutId = null;
+            }
+
+            if (this._streakCheckTimeoutId) {
+                GLib.Source.remove(this._streakCheckTimeoutId);
+                this._streakCheckTimeoutId = null;
+            }
+
+            if (this._midnightResetTimeoutId) {
+                GLib.Source.remove(this._midnightResetTimeoutId);
+                this._midnightResetTimeoutId = null;
             }
 
             if (this._prefsChangedId) {
