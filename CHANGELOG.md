@@ -1,6 +1,6 @@
 # Changelog
 
-Version numbers are the ones on [extensions.gnome.org](https://extensions.gnome.org/extension/8831/monkeybar/).
+Version numbers are the ones on [extensions.gnome.org](https://extensions.gnome.org/extension/8831/monkeybar/). Versions 1, 2, 3, 6 and 8 did not pass the review there, so the store never offered them.
 
 ## Version 10
 
@@ -21,7 +21,7 @@ MonkeyBar was written again from the ground up. Your settings stay.
 
 ### Fixed
 
-- The streak reminder of versions 8 and 9 never came. It now comes once a day, before the streak really ends, and only if there was no test yet
+- The streak reminder of version 9 never came. It now comes once a day, before the streak really ends, and only if there was no test yet
 - MonkeyBar did not look for new tests by itself after it started
 - The days were off by one in time zones west of UTC
 - Every letter typed into the settings sent a request to Monkeytype
@@ -33,7 +33,7 @@ MonkeyBar was written again from the ground up. Your settings stay.
 - MonkeyBar looks for new tests every 30 minutes instead of every 6 hours, unless you chose another time
 - The download is 22 KB instead of 258 KB
 
-## Version 9 and version 8 (December 2025)
+## Version 9 (December 2025)
 
 - A reminder before your streak ends. It did not work until version 10
 
