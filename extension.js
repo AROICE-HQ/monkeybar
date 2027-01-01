@@ -215,6 +215,7 @@ class MonkeyBarIndicator extends PanelMenu.Button {
         }
     }
 
+    /** Resolves to false if it was stopped, by a newer refresh or because MonkeyBar goes away. */
     async refresh() {
         this._cancellable?.cancel();
         const cancellable = new Gio.Cancellable();
@@ -230,13 +231,13 @@ class MonkeyBarIndicator extends PanelMenu.Button {
             const typing = await fetchTyping(this._session, cancellable,
                 this._username, this._settings.get_string('monkeytype-apekey').trim());
             if (cancellable.is_cancelled())
-                return;
+                return false;
             this._typing = typing;
             this._problem = typing.problem;
             this._settings.set_string('last-typing', JSON.stringify(typing));
         } catch (e) {
             if (cancellable.is_cancelled())
-                return;
+                return false;
             this._problem = e.kind ?? 'server';
             if (!(e instanceof ServiceError))
                 console.error(e);
@@ -244,6 +245,7 @@ class MonkeyBarIndicator extends PanelMenu.Button {
 
         this._update();
         this._remindIfNeeded();
+        return true;
     }
 
     _onMinute() {
@@ -296,11 +298,15 @@ class MonkeyBarIndicator extends PanelMenu.Button {
     }
 
     async refreshAndTell() {
-        await this.refresh();
-        if (this._typing && !this._problem)
-            Main.notify(streakText(this._createView().streak.length), todayText(this._createView()));
-        else
+        if (!await this.refresh())
+            return;
+
+        if (this._typing && !this._problem) {
+            const view = this._createView();
+            Main.notify(streakText(view.streak.length), todayText(view));
+        } else {
             this.menu.open();
+        }
     }
 
     openMonkeytype() {
