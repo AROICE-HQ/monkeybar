@@ -1,6 +1,6 @@
 # Changelog
 
-Version numbers are the ones on [extensions.gnome.org](https://extensions.gnome.org/extension/8831/monkeybar/). Versions 1, 2, 3, 6 and 8 did not pass the review there, so the store never offered them.
+Version numbers are the ones on [extensions.gnome.org](https://extensions.gnome.org/extension/8831/monkeybar/). The store never offered versions 1, 2, 3, 6 and 8: a newer version took their place during the review.
 
 ## Version 10
 
