@@ -7,7 +7,7 @@ body:
     id: description
     attributes:
       label: Bug Description
-      description: What's wrong?
+      description: What's wrong? Never include your ApeKey.
       placeholder: Describe the issue
     validations:
       required: true
