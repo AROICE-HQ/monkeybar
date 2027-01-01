@@ -32,3 +32,9 @@ jobs:
             echo "$f"
             node --input-type=module --check < "$f"
           done
+
+      - name: Run the unit tests
+        run: |
+          for zone in UTC America/Los_Angeles Asia/Kolkata Pacific/Kiritimati; do
+            TZ=$zone node --test test/*.test.js
+          done

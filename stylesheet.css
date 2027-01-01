@@ -1,0 +1,33 @@
+.monkeybar-panel {
+    spacing: 6px;
+}
+
+.monkeybar-flame {
+    icon-size: 16px;
+}
+
+.monkeybar-column {
+    spacing: 8px;
+}
+
+.monkeybar-header {
+    spacing: 10px;
+}
+
+.monkeybar-streak {
+    font-size: 1.35em;
+    font-weight: bold;
+}
+
+.monkeybar-number {
+    font-weight: bold;
+}
+
+.monkeybar-bests {
+    margin-top: 4px;
+    spacing: 12px;
+}
+
+.monkeybar-note {
+    max-width: 24em;
+}
